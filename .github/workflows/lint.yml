@@ -1,0 +1,35 @@
+name: Lint
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck
+        run: shellcheck publish.sh
+
+      - name: Inputs fail before any request
+        run: |
+          # No server is contacted: each run must stop on its own input checks.
+          set +e
+          out=$(SMLISER_SERVER=https://example.invalid SMLISER_API_KEY=x SMLISER_APP_TYPE=software SMLISER_APP_SLUG=acme ./publish.sh 2>&1)
+          [ $? -ne 0 ] && grep -q 'Nothing to publish' <<< "$out" || { echo "$out"; exit 1; }
+
+          out=$(SMLISER_SERVER=https://example.invalid SMLISER_API_KEY=x SMLISER_APP_TYPE=software SMLISER_APP_SLUG=acme SMLISER_PACKAGE=README.md ./publish.sh 2>&1)
+          [ $? -ne 0 ] && grep -q 'needs its version' <<< "$out" || { echo "$out"; exit 1; }
+
+          out=$(SMLISER_SERVER=https://example.invalid SMLISER_API_KEY=x SMLISER_APP_TYPE=software SMLISER_APP_SLUG=acme SMLISER_ARTIFACTS='nothing-*.zip' ./publish.sh 2>&1)
+          [ $? -ne 0 ] && grep -q 'No file matches' <<< "$out" || { echo "$out"; exit 1; }
+
+          out=$(SMLISER_SERVER=https://example.invalid SMLISER_API_KEY=x SMLISER_APP_TYPE='bad type' SMLISER_APP_SLUG=acme SMLISER_PACKAGE=README.md ./publish.sh 2>&1)
+          [ $? -ne 0 ] && grep -q 'not a valid slug' <<< "$out" || { echo "$out"; exit 1; }
+          echo ok
