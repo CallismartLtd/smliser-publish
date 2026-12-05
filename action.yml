@@ -1,0 +1,93 @@
+name: Publish to Smart License Server
+description: Upload an app's package, artifacts and images to a Smart License Server through its REST API, with a service account key.
+author: Callismart Tech
+branding:
+  icon: upload-cloud
+  color: green
+
+inputs:
+  server:
+    description: Base URL of the Smart License Server, e.g. https://smliser.callismart.com.ng
+    required: true
+  api-key:
+    description: The service account API key. Pass it from a secret.
+    required: true
+  app-type:
+    description: The app type, e.g. software, wpplugin, wptheme, smliser-extension.
+    required: true
+  app-slug:
+    description: The app slug.
+    required: true
+  version:
+    description: The version inside the package. Required with a package; the server refuses an older version unless force is true, and the publish checks the server offers it afterwards.
+    required: false
+    default: ''
+  package:
+    description: Path to the main ZIP package. Leave empty to upload only artifacts or images.
+    required: false
+    default: ''
+  manifest:
+    description: Path to an app.json file to send with the package.
+    required: false
+    default: ''
+  app-name:
+    description: The app name. Needed only when the app does not exist yet.
+    required: false
+    default: ''
+  app-author:
+    description: The author name. Needed only when the app does not exist yet.
+    required: false
+    default: ''
+  artifacts:
+    description: Files to upload as artifacts, one path or glob per line. Each is stored under its file name.
+    required: false
+    default: ''
+  assets-dir:
+    description: A folder of images to upload, named icon*, cover*, banner* or screenshot-N*. Replacing existing images needs the hosted_apps.edit_assets permission.
+    required: false
+    default: ''
+  force:
+    description: Set to true to replace a package whose version is newer than the one sent.
+    required: false
+    default: 'false'
+  dry-run:
+    description: Set to true to check the key, the app and the files without uploading anything.
+    required: false
+    default: 'false'
+  api-path:
+    description: Path of the REST API under the server URL.
+    required: false
+    default: /smliser/v1
+
+outputs:
+  previous-version:
+    description: The app version on the server before the publish; empty when the app was new.
+    value: ${{ steps.publish.outputs.previous-version }}
+  version:
+    description: The app version on the server after the publish.
+    value: ${{ steps.publish.outputs.version }}
+  created:
+    description: true when the publish created the app.
+    value: ${{ steps.publish.outputs.created }}
+
+runs:
+  using: composite
+  steps:
+    - id: publish
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/publish.sh"'
+      env:
+        SMLISER_SERVER: ${{ inputs.server }}
+        SMLISER_API_KEY: ${{ inputs.api-key }}
+        SMLISER_API_PATH: ${{ inputs.api-path }}
+        SMLISER_APP_TYPE: ${{ inputs.app-type }}
+        SMLISER_APP_SLUG: ${{ inputs.app-slug }}
+        SMLISER_VERSION: ${{ inputs.version }}
+        SMLISER_PACKAGE: ${{ inputs.package }}
+        SMLISER_MANIFEST: ${{ inputs.manifest }}
+        SMLISER_APP_NAME: ${{ inputs.app-name }}
+        SMLISER_APP_AUTHOR: ${{ inputs.app-author }}
+        SMLISER_ARTIFACTS: ${{ inputs.artifacts }}
+        SMLISER_ASSETS_DIR: ${{ inputs.assets-dir }}
+        SMLISER_FORCE: ${{ inputs.force }}
+        SMLISER_DRY_RUN: ${{ inputs.dry-run }}
