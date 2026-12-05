@@ -11,7 +11,7 @@ It is a bash script around `curl` and `jq`. Both are on every GitHub-hosted runn
 ## Usage
 
 ```yaml
-- uses: CallismartLtd/smliser-publish@v1
+- uses: CallismartLtd/smliser-publish@v1.0.0
   with:
     server: https://smliser.callismart.com.ng
     api-key: ${{ secrets.SMLISER_API_KEY }}
@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # ... build dist/<slug>.zip ...
-      - uses: CallismartLtd/smliser-publish@v1
+      - uses: CallismartLtd/smliser-publish@v1.0.0
         with:
           server: https://smliser.callismart.com.ng
           api-key: ${{ secrets.SMLISER_API_KEY }}
@@ -110,7 +110,7 @@ When the signed archives are built and signed on a developer's machine and attac
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --dir dist
-      - uses: CallismartLtd/smliser-publish@v1
+      - uses: CallismartLtd/smliser-publish@v1.0.0
         with:
           server: https://smliser.callismart.com.ng
           api-key: ${{ secrets.SMLISER_API_KEY }}
@@ -144,7 +144,7 @@ Every input has a variable: `SMLISER_` and the input name in capitals, with `_` 
 
 ## Versions
 
-Use `@v1`: it moves to the latest compatible release. Pin a full commit SHA instead if your policy requires it.
+Use the latest release tag, e.g. `@v1.0.0`; the [releases](https://github.com/CallismartLtd/smliser-publish/releases) list them. Pin a full commit SHA instead if your policy requires it.
 
 ## License
 
